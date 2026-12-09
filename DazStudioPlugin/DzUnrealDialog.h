@@ -77,6 +77,7 @@ protected slots:
 	void HandleTargetPluginInstallerButton() override;
 	void HandleOpenIntermediateFolderButton(QString sFolderPath = "") override;
 	void HandleAssetTypeComboChange(const QString& assetType) override;
+	void HandleSceneExportEnabledChanged(bool bEnabled); // SCENE_EXPORTER
 
 protected:
 	Q_INVOKABLE bool loadSavedSettings();
@@ -84,6 +85,7 @@ protected:
 	QLineEdit* portEdit = nullptr;
 	QLineEdit* intermediateFolderEdit = nullptr;
 	QPushButton* intermediateFolderButton = nullptr;
+	QCheckBox* sceneExportEnabledCheckBox = nullptr; // SCENE_EXPORTER
 
 	// MLDeformer settings
 	QGroupBox* mlDeformerSettingsGroupBox = nullptr;

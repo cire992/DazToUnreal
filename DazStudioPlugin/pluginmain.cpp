@@ -4,6 +4,7 @@
 #include "version.h"
 #include "DzUnrealAction.h"
 #include "DzUnrealDialog.h"
+#include "SceneExporter/DzUnrealSceneAction.h" // SCENE_EXPORTER
 
 #include "dzbridge.h"
 
@@ -27,6 +28,7 @@ Documentation and source code are available on <a href = \"https://github.com/da
 
 DZ_PLUGIN_CLASS_GUID(DzUnrealAction, 99F42CAE-CD02-49BC-A7CE-C0CF4EDD7609);
 NEW_PLUGIN_CUSTOM_CLASS_GUID(DzUnrealDialog, b7c0b573-bd61-452c-92c1-9560459b4e89);
+DZ_PLUGIN_CLASS_GUID(DzUnrealSceneAction, ca58c545-08c3-400d-9111-480e3f2865f6); // SCENE_EXPORTER
 
 #ifdef UNITTEST_DZBRIDGE
 
