@@ -14,6 +14,34 @@ endif()
 
 include_directories(${COMMON_LIB_INCLUDE_DIR})
 
+# SCENE_EXPORTER: scene export sources
+set(SCENE_EXPORTER_SOURCES
+	SceneExporter/DzSceneExporter.cpp
+	SceneExporter/DzSceneExporter.h
+	SceneExporter/DzSceneExportTypes.h
+	SceneExporter/DzSceneFbxWriter.cpp
+	SceneExporter/DzSceneFbxWriter.h
+	SceneExporter/DzSceneLog.cpp
+	SceneExporter/DzSceneLog.h
+	SceneExporter/DzSceneManifestWriter.cpp
+	SceneExporter/DzSceneManifestWriter.h
+	SceneExporter/DzSceneMeshWriter.cpp
+	SceneExporter/DzSceneMeshWriter.h
+	SceneExporter/DzSceneNaming.cpp
+	SceneExporter/DzSceneNaming.h
+	SceneExporter/DzSceneOrigin.cpp
+	SceneExporter/DzSceneOrigin.h
+	SceneExporter/DzSceneSettings.h
+	SceneExporter/DzSceneShotDialog.cpp
+	SceneExporter/DzSceneShotDialog.h
+	SceneExporter/DzSceneTransform.cpp
+	SceneExporter/DzSceneTransform.h
+	SceneExporter/DzSceneWalker.cpp
+	SceneExporter/DzSceneWalker.h
+	SceneExporter/DzUnrealSceneAction.cpp
+	SceneExporter/DzUnrealSceneAction.h
+)
+
 set(MLD_SOURCES
 	MLDeformer.cpp
 	MlDeformer.h
@@ -65,6 +93,7 @@ add_library( ${DZ_PLUGIN_TGT_NAME} SHARED
 	pluginmain.cpp
 	version.h
 	${MLD_SOURCES}
+	${SCENE_EXPORTER_SOURCES} # SCENE_EXPORTER
 	${DPC_IMAGES_CPP}
 	${OS_SOURCES}
 	${QA_SRCS}

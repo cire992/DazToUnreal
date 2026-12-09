@@ -181,12 +181,19 @@ DzUnrealDialog::DzUnrealDialog(QWidget *parent) :
 	portEdit = new QLineEdit("32345");
 	connect(portEdit, SIGNAL(textChanged(const QString &)), this, SLOT(HandlePortChanged(const QString &)));
 
+	// SCENE_EXPORTER: on/off switch for the separate Export Scene action
+	sceneExportEnabledCheckBox = new QCheckBox("", this);
+	sceneExportEnabledCheckBox->setChecked(true);
+	sceneExportEnabledCheckBox->setWhatsThis("If checked, File > Send To > Daz to Unreal: Export Scene exports the whole scene to Unreal as static meshes. It does not affect this dialog's asset export.");
+	connect(sceneExportEnabledCheckBox, SIGNAL(toggled(bool)), this, SLOT(HandleSceneExportEnabledChanged(bool)));
+
 	// Add Port and Intermediate Folder to Advanced Settings container as a new row with specific headers
 	QFormLayout* advancedLayout = qobject_cast<QFormLayout*>(advancedWidget->layout());
 	if (advancedLayout)
 	{
 		advancedLayout->addRow("Port", portEdit);
 		advancedLayout->addRow("Intermediate Folder", intermediateFolderLayout);
+		advancedLayout->addRow("Enable Scene Export", sceneExportEnabledCheckBox); // SCENE_EXPORTER
 		// reposition the Open Intermediate Folder button so it aligns with the center section
 		advancedLayout->removeWidget(m_OpenIntermediateFolderButton);
 		advancedLayout->addRow("", m_OpenIntermediateFolderButton);
@@ -241,6 +248,8 @@ bool DzUnrealDialog::loadSavedSettings()
 	{
 		portEdit->setText(settings->value("Port").toString());
 	}
+	// SCENE_EXPORTER
+	sceneExportEnabledCheckBox->setChecked(settings->value("SceneExportEnabled", true).toBool());
 
 	// MLDeformer settings
 	if (!settings->value("MLDeformerPoseCount").isNull())
@@ -349,6 +358,13 @@ void DzUnrealDialog::HandlePortChanged(const QString& port)
 {
 	if (settings == nullptr) return;
 	settings->setValue("Port", port);
+}
+
+// SCENE_EXPORTER: saved right away, like the port, so the Export Scene action sees it
+void DzUnrealDialog::HandleSceneExportEnabledChanged(bool bEnabled)
+{
+	if (settings == nullptr || m_bDontSaveSettings) return;
+	settings->setValue("SceneExportEnabled", bEnabled);
 }
 
 void DzUnrealDialog::HandleTargetPluginInstallerButton()
