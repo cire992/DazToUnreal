@@ -15,6 +15,7 @@
 #include "DazToUnrealMLDeformer.h"
 #include "DazToUnrealBlueprintUtils.h"
 #include "DazToUnrealRetarget.h"
+#include "SceneExporter/DazSceneImporter.h" // SCENE_EXPORTER
 #include "DazToUnrealTextureLibrary.h"
 
 #include "EditorLevelLibrary.h"
@@ -499,7 +500,15 @@ bool FDazToUnrealModule::Tick(float DeltaTime)
 					{
 						// In UE5 the ticker can happen on worker threads, but some import processes want the game (main) thread.
 						//AsyncTask(ENamedThreads::GameThread, [this, JsonObject]() {
+						// SCENE_EXPORTER: shot manifests go to DazAssets' import rules; .dtu files are unchanged
+						if (FDazSceneImporter::IsSceneManifest(JsonObject))
+						{
+							FDazSceneImporter::Import(FileName);
+						}
+						else
+						{
 							ImportFromDaz(JsonObject, FileName);
+						}
 							//});
 						
 					}

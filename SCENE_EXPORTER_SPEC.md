@@ -7,15 +7,38 @@ One toolbar button in Daz Studio exports the whole scene to Unreal Engine as sta
 **In scope**
 
 - Posed figures, wardrobe, hair and props, all exported as static meshes. Posed characters are baked in their current pose and position and become props.
-- A single shared texture library in Unreal that mirrors the Daz runtime folder.
-- Material instances organized by product and node label, created from user-assigned master materials.
-- Shot folders and a level instance per export, named SceneName\_ShotName.
+- The shared texture library in DazAssets (`/DazAssets/Textures/`), which mirrors the Daz runtime folder.
+- Material instances of DazAssets' Iray Uber masters, shared by value, in the same folders Exchange uses.
+- No levels: levels are made in Planner. Baked figures and morphed props get names of their own, by scene and shot.
 
 **Out of scope**
 
 - Lights and cameras.
 - Skeletal meshes, morph targets and animation.
 - Combining the scene into a single mesh. Every figure and prop stays a separate mesh.
+
+## Revised: one way into DazAssets (2026-12-09, desk decision 0093)
+
+The Daz side below is unchanged. The Unreal side no longer builds its own libraries or levels: a shot goes into
+the `DazAssets` plugin by DazAssets' own import rules, the rules Exchange's imports follow too (Python, in
+`DazAssets/Content/Python/dazassets/`: `rules.py`, `importer.py`, and `scene.py` for this door). The fork's Unreal
+side only hands the manifest to `dazassets.scene.import_manifest` and shows what it did. Where this section and the
+rest of the spec disagree, this section wins.
+
+- **Props** land where Exchange's Daz product import puts them. A prop Exchange (or an earlier send) imported is
+  found through DazAssets' prop index by its Daz node definition, and is the same asset: its mesh is kept and its
+  slots get this send's instances. A prop nothing imported yet goes to `/DazAssets/Library/<its node's .dsf path>/`.
+- **Baked figures and morphed or posed props** get names of their own: `/DazAssets/Baked/<scene>/<shot>/<label>`.
+- **Materials** are instances of DazAssets' Iray Uber masters (`M_Iray_Uber_Base`, `_Masked`, `_Alpha`), their
+  parameters the surface's Iray Uber properties by name, shared by value: an instance with the same values already
+  in the folder is used, whichever door made it. **Textures** go into `/DazAssets/Textures/<runtime path>`, once.
+- **Every asset carries the asset keys** Exchange's imports carry (`ExchangeSource`, `ExchangeLicence`, and on a
+  library prop `DazNode`).
+- **No level, no level instance, no shot folder of placed copies.** The `DazTextures`, `DazMaterials`, `DazProps`
+  and `DazScenes` settings, the commandlet and the C++ texture sync, material and level code of the October branch
+  aren't in the fork: DazAssets' rules replace them.
+- The import runs in the open editor, as every bridge import does. It needs the DazAssets plugin and the Python
+  Editor Script Plugin enabled in the project.
 
 ## Approach: fork Daz to Unreal
 
