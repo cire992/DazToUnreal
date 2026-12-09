@@ -4,7 +4,8 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Framework/Notifications/NotificationManager.h"
 #include "HAL/FileManager.h"
-#include "HAL/PlatformMisc.h"
+#include "Containers/StringConv.h"
+#include "Containers/UnrealString.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
@@ -17,13 +18,20 @@ DEFINE_LOG_CATEGORY(LogDazSceneExporter);
 
 namespace DazSceneImporterPrivate
 {
-	// The manifest's path goes to Python through the environment, so no path can break the command
-	const TCHAR* ManifestVariable = TEXT("DAZ_SCENE_MANIFEST");
-
-	// DazAssets' rules, fresh from disk each time (an editor that stays open keeps a module once imported)
-	const TCHAR* Command = TEXT("py import importlib, os, dazassets.rules, dazassets.importer, dazassets.scene; ")
-		TEXT("[importlib.reload(m) for m in (dazassets.rules, dazassets.importer, dazassets.scene)]; ")
-		TEXT("dazassets.scene.import_manifest(os.environ['DAZ_SCENE_MANIFEST'])");
+	/**
+	 * The Python that imports the manifest at Path. The path goes in as hex of its UTF-8 bytes, decoded by Python
+	 * (bytes.fromhex), so no character in it can end the literal or run as code. (The environment can't carry it:
+	 * Python reads os.environ once, at its start.) DazAssets' rules are reloaded from disk each time: an editor that
+	 * stays open keeps a module once imported.
+	 */
+	FString Command(const FString& Path)
+	{
+		const FTCHARToUTF8 Utf8(*Path);
+		const FString Hex = BytesToHex(reinterpret_cast<const uint8*>(Utf8.Get()), Utf8.Length());
+		return FString::Printf(TEXT("py import importlib, dazassets.rules, dazassets.importer, dazassets.scene; ")
+			TEXT("[importlib.reload(m) for m in (dazassets.rules, dazassets.importer, dazassets.scene)]; ")
+			TEXT("dazassets.scene.import_manifest(bytes.fromhex('%s').decode('utf-8'))"), *Hex);
+	}
 }
 
 bool FDazSceneImporter::IsSceneManifest(const TSharedPtr<FJsonObject>& JsonObject)
@@ -43,8 +51,7 @@ void FDazSceneImporter::Import(const FString& FileName)
 	const FDateTime Started = FDateTime::UtcNow() - FTimespan::FromSeconds(2.0);
 	UE_LOG(LogDazSceneExporter, Log, TEXT("Daz scene %s: importing into DazAssets"), *Path);
 
-	FPlatformMisc::SetEnvironmentVar(ManifestVariable, *Path);
-	const bool bRan = GEditor && GEditor->Exec(GEditor->GetEditorWorldContext().World(), Command);
+	const bool bRan = GEditor && GEditor->Exec(GEditor->GetEditorWorldContext().World(), *Command(Path));
 
 	// What the rules did, written beside the manifest (an older result from an earlier import doesn't count)
 	FString Text;

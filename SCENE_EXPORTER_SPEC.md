@@ -26,9 +26,13 @@ side only hands the manifest to `dazassets.scene.import_manifest` and shows what
 rest of the spec disagree, this section wins.
 
 - **Props** land where Exchange's Daz product import puts them. A prop Exchange (or an earlier send) imported is
-  found through DazAssets' prop index by its Daz node definition, and is the same asset: its mesh is kept and its
-  slots get this send's instances. A prop nothing imported yet goes to `/DazAssets/Library/<its node's .dsf path>/`.
-- **Baked figures and morphed or posed props** get names of their own: `/DazAssets/Baked/<scene>/<shot>/<label>`.
+  found through DazAssets' prop index by its Daz node definition, and is the same asset when every slot already has,
+  by value, the instance its surface would be: it is kept as it is and nothing is sent. A prop nothing imported yet
+  goes to `/DazAssets/Library/<its node's .dsf path>/<node>/<node>`.
+- **Baked figures, morphed or posed props, and library props restyled in Daz** get names of their own:
+  `/DazAssets/Baked/<scene>/<shot>/<label>`. The library's prop is never changed by a send.
+- **Nothing Luke has open with unsaved changes** in Unreal is overwritten or saved: such an asset is left, and the
+  notification counts it.
 - **Materials** are instances of DazAssets' Iray Uber masters (`M_Iray_Uber_Base`, `_Masked`, `_Alpha`), their
   parameters the surface's Iray Uber properties by name, shared by value: an instance with the same values already
   in the folder is used, whichever door made it. **Textures** go into `/DazAssets/Textures/<runtime path>`, once.
